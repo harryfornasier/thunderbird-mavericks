@@ -1,0 +1,30 @@
+# OS X 10.9 build, see comm/MAVERICKS.md. Needs the PowerFox tree as topsrcdir.
+#
+# Optional environment:
+#   PFX_TOOLCHAIN        PowerFox toolchain (default /opt/pfx-toolchain)
+#   MACOS_SDK_DIR        macOS SDK
+#   MACOS_PRIVATE_FRAMEWORKS_DIR  CoreUI and CoreSymbolication, when cross-compiling
+
+ac_add_options --enable-project=comm/mail
+ac_add_options --target=x86_64-apple-darwin
+ac_add_options --enable-macos-target=10.9
+
+if [ -n "$MACOS_SDK_DIR" ]; then
+  ac_add_options --with-macos-sdk="$MACOS_SDK_DIR"
+fi
+
+# Mozilla's prebuilt toolchains do not support 10.9.
+ac_add_options --disable-bootstrap
+
+# Official updates require 10.15 and would replace this build.
+ac_add_options --disable-updater
+ac_add_options --disable-crashreporter
+ac_add_options --disable-tests
+
+# The patched coremidi-sys crate uses weak linkage, an unstable feature.
+export RUSTC_BOOTSTRAP=1
+mk_add_options "export RUSTC_BOOTSTRAP=1"
+
+# Libraries bundled by comm/mail/installer/Makefile.in.
+PFX_TOOLCHAIN="${PFX_TOOLCHAIN:-/opt/pfx-toolchain}"
+mk_add_options "export LEGACY_CXX_RUNTIME_DIR=$PFX_TOOLCHAIN/x86_64-apple-darwin10/lib"
