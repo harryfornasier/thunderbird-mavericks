@@ -216,6 +216,7 @@ with only_when(in_tree_librnp):
             asan,
             target_sysroot.bootstrapped,
             target_sysroot.path,
+            macos_target,
         )
         @imports("json")
         @imports("os")
@@ -238,6 +239,7 @@ with only_when(in_tree_librnp):
             is_asan,
             bootstrapped,
             sysroot_path,
+            macos_target,
         ):
             if botan_pkg:
                 return
@@ -364,6 +366,18 @@ with only_when(in_tree_librnp):
                     "--without-os-features=getrandom",
                     "--without-os-features=explicit_bzero",
                 ]
+            if botan_os == "macos" and macos_target:
+                macos_version = tuple(int(v) for v in macos_target.split("."))
+                if macos_version < (10, 12):
+                    # CCRandomGenerateBytes is 10.10+, getentropy and clock_gettime are
+                    # 10.12+. arc4random is still RC4 based on these releases, so disable
+                    # it too, which leaves /dev/random as the system RNG.
+                    botan_flags += [
+                        "--without-os-features=ccrandom",
+                        "--without-os-features=getentropy",
+                        "--without-os-features=clock_gettime",
+                        "--without-os-features=arc4random",
+                    ]
             if botan_os == "windows":
                 win_cxx_flags = [
                     "-clang:-fno-force-enable-int128",
