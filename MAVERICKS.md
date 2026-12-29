@@ -64,6 +64,21 @@ a replacement for it, not a copy:
   although it is built for 10.12.
 - `libc++` and `libc++abi` from LLVM are bundled with the app. They use the
   system's unwinder.
+- The SDK's CoreFoundation is changed. Apple moved classes such as
+  `NSUserDefaults` there from Foundation over time, and the SDK does not say
+  where 10.9 has them. dyld looks for them in all loaded libraries instead.
+
+## Checking a build
+
+This lists the libraries and symbols that the app needs and the Mac does not
+have. Run it on the 10.9 Mac. It works with the Python that comes with 10.9.
+
+```
+python check-app.py "/path/to/Thunderbird Daily.app"
+```
+
+The script is in `mail/config/mavericks`. `sendmsg_x` and `recvmsg_x` may be
+listed. That is harmless, because Gecko checks for them before using them.
 
 ## What is different from Thunderbird 153.3.1
 

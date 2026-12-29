@@ -3,7 +3,6 @@
 #
 # Optional environment:
 #   PFX_TOOLCHAIN  toolchain directory (default /opt/pfx-toolchain)
-#   MACOS_SDK_DIR  macOS SDK (default: the one in the toolchain)
 #   LLVM_BIN       clang, lld and LLVM tools (default /usr/lib/llvm-20/bin)
 #   WASI_SYSROOT   (default /usr, which is where Debian and Ubuntu install it)
 
@@ -13,7 +12,7 @@ LLVM_BIN="${LLVM_BIN:-/usr/lib/llvm-20/bin}"
 ac_add_options --enable-project=comm/mail
 ac_add_options --target=x86_64-apple-darwin
 ac_add_options --enable-macos-target=10.9
-ac_add_options --with-macos-sdk="${MACOS_SDK_DIR:-$PFX_TOOLCHAIN/MacOSX26.5.sdk}"
+ac_add_options --with-macos-sdk="$PFX_TOOLCHAIN/MacOSX26.5.sdk"
 ac_add_options --with-wasi-sysroot="${WASI_SYSROOT:-/usr}"
 ac_add_options --with-libclang-path="${LLVM_BIN%/bin}/lib"
 ac_add_options --enable-linker=lld
