@@ -1,17 +1,30 @@
-# OS X 10.9 build, see comm/MAVERICKS.md. Needs the PowerFox tree as topsrcdir.
+# OS X 10.9 build, see comm/MAVERICKS.md. Needs the PowerFox tree as topsrcdir,
+# and the toolchain from comm/mail/config/mavericks/build-toolchain.sh.
 #
 # Optional environment:
-#   PFX_TOOLCHAIN        PowerFox toolchain (default /opt/pfx-toolchain)
-#   MACOS_SDK_DIR        macOS SDK
-#   MACOS_PRIVATE_FRAMEWORKS_DIR  CoreUI and CoreSymbolication, when cross-compiling
+#   PFX_TOOLCHAIN  toolchain directory (default /opt/pfx-toolchain)
+#   MACOS_SDK_DIR  macOS SDK (default: the one in the toolchain)
+#   LLVM_BIN       clang, lld and LLVM tools (default /usr/lib/llvm-20/bin)
+#   WASI_SYSROOT   (default /usr, which is where Debian and Ubuntu install it)
+
+PFX_TOOLCHAIN="${PFX_TOOLCHAIN:-/opt/pfx-toolchain}"
+LLVM_BIN="${LLVM_BIN:-/usr/lib/llvm-20/bin}"
 
 ac_add_options --enable-project=comm/mail
 ac_add_options --target=x86_64-apple-darwin
 ac_add_options --enable-macos-target=10.9
+ac_add_options --with-macos-sdk="${MACOS_SDK_DIR:-$PFX_TOOLCHAIN/MacOSX26.5.sdk}"
+ac_add_options --with-wasi-sysroot="${WASI_SYSROOT:-/usr}"
+ac_add_options --with-libclang-path="${LLVM_BIN%/bin}/lib"
+ac_add_options --enable-linker=lld
 
-if [ -n "$MACOS_SDK_DIR" ]; then
-  ac_add_options --with-macos-sdk="$MACOS_SDK_DIR"
-fi
+export CC="$PFX_TOOLCHAIN/bin/x86_64-apple-darwin10-clang"
+export CXX="$PFX_TOOLCHAIN/bin/x86_64-apple-darwin10-clang++"
+export HOST_CC="$LLVM_BIN/clang"
+export HOST_CXX="$LLVM_BIN/clang++"
+export WASM_CC="$LLVM_BIN/clang"
+export WASM_CXX="$LLVM_BIN/clang++"
+export PATH="$LLVM_BIN:$PATH"
 
 # Mozilla's prebuilt toolchains do not support 10.9.
 ac_add_options --disable-bootstrap
@@ -26,5 +39,4 @@ export RUSTC_BOOTSTRAP=1
 mk_add_options "export RUSTC_BOOTSTRAP=1"
 
 # Libraries bundled by comm/mail/installer/Makefile.in.
-PFX_TOOLCHAIN="${PFX_TOOLCHAIN:-/opt/pfx-toolchain}"
 mk_add_options "export LEGACY_CXX_RUNTIME_DIR=$PFX_TOOLCHAIN/x86_64-apple-darwin10/lib"

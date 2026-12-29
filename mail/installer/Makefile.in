@@ -137,7 +137,8 @@ NON_OMNIJAR_FILES = defaults/messenger/mailViews.dat
 
 include $(topsrcdir)/toolkit/mozapps/installer/packager.mk
 
-# Same as browser/installer in PowerFox, with an overridable runtime location.
+# As in PowerFox's browser/installer. libunwind is optional here: the toolchain from
+# comm/mail/config/mavericks uses the system's unwinder.
 ifeq (1,$(MOZ_LEGACY_MACOS))
 LEGACY_CXX_RUNTIME_DIR ?= /opt/pfx-toolchain/x86_64-apple-darwin10/lib
 LEGACY_CXX_RUNTIME_DEST := $(DIST)/$(MOZ_PKG_DIR)/$(MOZ_PKG_BINPATH)
@@ -148,10 +149,11 @@ stage-legacy-cxx-runtimes: stage-package
 	@echo 'Bundling legacy macOS C++ runtime libraries...'
 	test -f '$(LEGACY_CXX_RUNTIME_DIR)/libc++.1.0.dylib'
 	test -f '$(LEGACY_CXX_RUNTIME_DIR)/libc++abi.1.0.dylib'
-	test -f '$(LEGACY_CXX_RUNTIME_DIR)/libunwind.1.0.dylib'
 	cp -f '$(LEGACY_CXX_RUNTIME_DIR)/libc++.1.0.dylib' '$(LEGACY_CXX_RUNTIME_DEST)/libc++.1.dylib'
 	cp -f '$(LEGACY_CXX_RUNTIME_DIR)/libc++abi.1.0.dylib' '$(LEGACY_CXX_RUNTIME_DEST)/libc++abi.1.dylib'
-	cp -f '$(LEGACY_CXX_RUNTIME_DIR)/libunwind.1.0.dylib' '$(LEGACY_CXX_RUNTIME_DEST)/libunwind.1.dylib'
+	if test -f '$(LEGACY_CXX_RUNTIME_DIR)/libunwind.1.0.dylib'; then \
+	  cp -f '$(LEGACY_CXX_RUNTIME_DIR)/libunwind.1.0.dylib' '$(LEGACY_CXX_RUNTIME_DEST)/libunwind.1.dylib'; \
+	fi
 	cd '$(DIST)/$(MOZ_PKG_DIR)/$(MOZ_PKG_RESPATH)' && \
 	  $(PYTHON3) '$(MOZILLA_DIR)/config/createprecomplete.py'
 endif
