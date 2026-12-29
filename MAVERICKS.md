@@ -90,6 +90,8 @@ listed. That is harmless, because Gecko checks for them before using them.
 - `third_party/rnp`: a missing `stdlib.h` include.
 - `mail/app`, `mail/installer`: minimum system version, library search path and
   bundled C++ runtime, as PowerFox does for `browser/`.
+- `mail/app/relauncher`: restarts the application, which otherwise needs the
+  updater.
 
 The updater is disabled, because official updates require 10.15. Security fixes
 only arrive by moving this branch and PowerFox to a newer 153 ESR release.

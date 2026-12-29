@@ -5,6 +5,10 @@
 if CONFIG["MOZ_MACBUNDLE_NAME"]:
     DIRS += ["macbuild/Contents"]
 
+    # Gecko needs a helper to restart, which is normally the updater.
+    if not CONFIG["MOZ_UPDATER"]:
+        DIRS += ["relauncher"]
+
 if CONFIG["MOZ_NO_PIE_COMPAT"]:
     GeckoProgram(CONFIG["MOZ_APP_NAME"] + "-bin")
 

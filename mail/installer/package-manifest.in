@@ -450,6 +450,9 @@
 #else
 @BINPATH@/updater@BIN_SUFFIX@
 #endif
+#elifdef XP_MACOSX
+; Only restarts the application, see mail/app/relauncher.
+@BINPATH@/updater.app/
 #endif
 
 ; [MaintenanceService]
