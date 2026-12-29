@@ -40,3 +40,6 @@ mk_add_options "export RUSTC_BOOTSTRAP=1"
 
 # Libraries bundled by comm/mail/installer/Makefile.in.
 mk_add_options "export LEGACY_CXX_RUNTIME_DIR=$PFX_TOOLCHAIN/x86_64-apple-darwin10/lib"
+
+# Disk images need tools that only macOS has.
+mk_add_options "export MOZ_PKG_FORMAT=${MOZ_PKG_FORMAT:-TGZ}"

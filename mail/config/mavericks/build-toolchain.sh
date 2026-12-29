@@ -90,7 +90,7 @@ static_lib() {
 step "legacy support library"
 # Only the library is needed later: the SDK already declares these functions.
 mapfile -t srcs < <(find "$MPLS_SRC/src" -maxdepth 1 \( -name '*.c' -o -name '*.S' \) ! -name add_symbols.c)
-static_lib "$ROOT/lib/libMacportsLegacySupport.a" -isystem "$MPLS_SRC/include" -w -- "${srcs[@]}"
+static_lib "$ROOT/lib/libMacportsLegacySupport.a" -isystem "$MPLS_SRC/include" -w -- "${srcs[@]}" "$HERE/random.c"
 
 # Needed for @available, and for 128-bit arithmetic.
 step "compiler builtins"

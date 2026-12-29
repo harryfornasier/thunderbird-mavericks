@@ -18,7 +18,7 @@ A Linux x86_64 host. The commands below are for Ubuntu 24.04. The result runs
 on 10.9, but cannot be built there.
 
 ```
-apt-get install clang-20 lld-20 llvm-20 libclang-20-dev cmake ninja-build \
+apt-get install clang-20 lld-20 llvm-20 libclang-20-dev cmake ninja-build rsync \
   wasi-libc libc++-20-dev-wasm32 libclang-rt-20-dev-wasm32
 rustup toolchain install 1.95.0 --target x86_64-apple-darwin
 cargo install cbindgen
