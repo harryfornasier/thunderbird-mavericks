@@ -31,7 +31,7 @@ Newer Rust versions may not work: configure rejects 1.100.
 Check this branch out as `comm` inside the PowerFox tree. A symlink does not
 work, because Cargo resolves paths through it.
 
-Build the toolchain into `/opt/pfx-toolchain`. This downloads about 1 GB,
+Build the toolchain into `/opt/pfx-toolchain`. This downloads about 225 MB,
 including the macOS SDK that the tree pins, from Apple.
 
 ```
