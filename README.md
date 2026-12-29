@@ -1,40 +1,59 @@
-# Thunderbird
-Thunderbird is a powerful and customizable open source email client with many users. It is based on the same platform that Firefox uses.
+An unofficial build of Thunderbird 153.3.1 ESR for old Macs that Mozilla's version no longer supports. It runs on [PowerFox](https://powerfox.jazzzny.me), a version of Firefox ESR adapted to older systems.
 
-## Getting Started
-This README will try and give you the basics that you need to get started, more comprehensive documentation is available on the [Thunderbird Developer Website](https://developer.thunderbird.net).
+> **Early test build.** It starts and opens a profile on OS X 10.9. Sending and receiving mail, calendars and OpenPGP have not been tested yet. Back up your mail first, and use a new profile.
 
-We also have documentation from this repository in a rendered version at [Thunderbird Source Tree Documentation](https://source-docs.thunderbird.net/en/latest/).
+## Requirements
 
-### Mozilla Code Base
-Thunderbird is built on the Mozilla platform, the same base that Firefox is built from. As such, the two projects share a lot of code and much of the documentation for one will apply to the other.
+- **OS X 10.9 Mavericks or later**
+- A 64-bit Intel Mac
 
-In order to be able to build Thunderbird - you will need the [Firefox repository](https://github.com/mozilla-firefox/firefox) as well as the [Thunderbird repository](https://github.com/thunderbird/thunderbird-desktop) (where this README lives). Check out our [Getting Started documentation](https://developer.thunderbird.net/thunderbird-development/getting-started) for instructions on how and where to get the source code.
+It has only been tested on 10.9. Newer versions of macOS are untested. If yours can run the [official Thunderbird](https://www.thunderbird.net), use that instead.
 
-### Firefox vs Thunderbird Source Code
-The Firefox repository contains the Firefox codebase and all of the platform code. The Thunderbird repository is added as a subdirectory "comm/" under Firefox. This contains the code for Thunderbird.
+## Installing
 
-## Building Thunderbird
-Follow the [Building Thunderbird guide](https://developer.thunderbird.net/thunderbird-development/building-thunderbird) to get set up and build Thunderbird.
+1. Download and unpack `thunderbird-153.3.1.en-US.mac.tar.gz`.
+2. Move **Thunderbird Daily** to Applications.
+3. The app is not signed. The first time, right-click it and choose **Open**.
 
-## Contributing
+To create a separate profile, run this in Terminal:
 
-### Getting Plugged into the Community
-We have a complete listing of the ways in which you can get involved with Thunderbird [on our website](https://thunderbird.net/participate). Below are some quick references from that page that you can use if you are looking to contribute to Thunderbird core right away.
+```
+"/Applications/Thunderbird Daily.app/Contents/MacOS/thunderbird" -P
+```
 
-#### Mailing Lists
-If you want to participate in discussions about Thunderbird development, there are two main mailing lists you want to join.
+Do not open a profile that you still need in an older Thunderbird. Once a newer version has used it, older versions may refuse to open it.
 
-1. [**Thunderbird Planning**](https://thunderbird.topicbox.com/groups/planning)**:** This moderated mailing list is for higher level topics like: the future of Thunderbird, potential features, and changes that you would like to see happen. It is also used to discuss a variety of broader issues around community and governance of the project.
-2. [**Thunderbird Developers**](https://thunderbird.topicbox.com/groups/developers)**:** A moderated mailing list for discussing engineering plans for Thunderbird. It is a place where you can raise questions and ideas for core Thunderbird development.
+## Good to know
 
-#### Matrix Chat
-If you want to ask questions about how to hack on Thunderbird, the Matrix room you want to join is [\#maildev:mozilla.org](https://matrix.to/#/#maildev:mozilla.org?web-instance%5Belement.io%5D=chat.mozilla.org).
+- **No automatic updates.** Mozilla's updates need macOS 10.15 or later, so the updater is not included. Check here for new versions.
+- **Security.** This is based on Firefox 153.3 ESR and does not have security fixes that were released later. OS X 10.9 itself no longer gets fixes either.
+- The app is called "Thunderbird Daily" because it uses the branding for unofficial builds. It is not a Daily build.
+- Messages about `GPU Helper` and `Connection invalid` in Terminal or Console are expected.
 
-### Report a Bug and Request Features
-Thunderbird uses [Bugzilla](https://bugzilla.mozilla.org/enter_bug.cgi?product=Thunderbird) for reporting and tracking bugs. If you want to become a contributor to Thunderbird, you will need an account on Bugzilla.
+## If it does not start
 
-Feature requests should be submitted to [Mozilla Connect](https://connect.mozilla.org/).
+Run [`check-app.py`](https://github.com/harryfornasier/thunderbird-mavericks/blob/578b159234a2adffb70d7e0df15a15b7ed4effed/mail/config/mavericks/check-app.py) on the Mac. It lists anything the app needs that your system does not have. `sendmsg_x` and `recvmsg_x` may be listed and are harmless.
 
-### Fixing a Bug and Submitting Patches
-See [Fixing a Bug in the developer documentation](https://developer.thunderbird.net/thunderbird-development/fixing-a-bug).
+```
+python check-app.py "/Applications/Thunderbird Daily.app"
+```
+
+Include its output when you report a problem.
+
+## What was changed
+
+- The app, its OpenPGP library and its Rust libraries were adapted to OS X 10.9.
+- System functions that 10.9 lacks, and a current C++ library, are included.
+- A small helper restarts the app, which normally needs the updater.
+
+## Source code
+
+- Thunderbird with these changes: [`578b1592`](https://github.com/harryfornasier/thunderbird-mavericks/tree/578b159234a2adffb70d7e0df15a15b7ed4effed), based on `THUNDERBIRD_153_3_1esr_RELEASE`
+- PowerFox: [powerfox.jazzzny.me](https://powerfox.jazzzny.me), branch `powerfox-esr153` at commit `f2c1215d70e57b46359b9d748856baa72235a368`
+- Build instructions: [`MAVERICKS.md`](https://github.com/harryfornasier/thunderbird-mavericks/blob/578b159234a2adffb70d7e0df15a15b7ed4effed/MAVERICKS.md)
+
+Thanks to Jazzzny for PowerFox, i3roly for Firefox Dynasty, which PowerFox builds on, and the MacPorts Legacy Support project.
+
+SHA-256 of the download: `fb88e74c670db6b46703723a7d6f5f4330db07ead532de96d99338fefb3ab136`
+
+This is not an official Mozilla or Thunderbird release, and neither project supports it. Please do not report problems with it to them.
