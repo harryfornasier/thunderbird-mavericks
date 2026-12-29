@@ -120,6 +120,11 @@ done
 
 # libc++ and libc++abi use the system's unwinder, like the Objective-C runtime.
 step "libc++"
+# lld ignores -reexported_symbols_list, so re-export all of libc++abi. This has
+# to be a link option, to come before the first mention of libc++abi.
+# shellcheck disable=SC2016
+sed -i 's/target_link_libraries(cxxabi-reexports INTERFACE .*/target_link_options(cxxabi-reexports INTERFACE "-Wl,-reexport_library,$<TARGET_FILE:cxxabi_shared>")/' \
+  "$LLVM_SRC/libcxxabi/src/CMakeLists.txt"
 rm -rf "$WORK/libcxx-build" "$ROOT/include/c++"
 cmake -G Ninja -S "$LLVM_SRC/runtimes" -B "$WORK/libcxx-build" \
   -DCMAKE_BUILD_TYPE=Release \
@@ -154,11 +159,16 @@ for targets in "cxx cxxabi" "install-cxx install-cxxabi"; do
     { tail -50 "$WORK/libcxx-build.log"; exit 1; }
 done
 
-# CMake refuses @rpath when cross-compiling, so set it here.
-for lib in libc++ libc++abi; do
-  "$LLVM_BIN/llvm-install-name-tool" -id "@rpath/$lib.1.dylib" \
-    -change @executable_path/libc++abi.1.dylib @rpath/libc++abi.1.dylib \
-    "$ROOT/lib/$lib.1.0.dylib"
-done
+# CMake refuses @rpath when cross-compiling, and llvm-install-name-tool does not
+# support LC_REEXPORT_DYLIB. The new names are shorter, so pad them with NULs.
+perl -0777 -pi -e \
+  's{\@executable_path/(libc\+\+(?:abi)?\.1\.dylib)}{"\@rpath/$1" . "\0" x 10}ge' \
+  "$ROOT/lib/libc++.1.0.dylib" "$ROOT/lib/libc++abi.1.0.dylib"
+
+if ! "$LLVM_BIN/llvm-objdump" --macho --private-headers "$ROOT/lib/libc++.1.0.dylib" |
+  grep -A2 LC_REEXPORT_DYLIB | grep -q libc++abi; then
+  echo "libc++ does not re-export libc++abi" >&2
+  exit 1
+fi
 
 echo "Toolchain ready in $PREFIX, SDK in $SDK"

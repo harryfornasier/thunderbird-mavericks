@@ -14,38 +14,56 @@ update one without the other.
 
 ## Requirements
 
-- The toolchain PowerFox is built with. PowerFox expects its C++ runtime in
-  `/opt/pfx-toolchain/x86_64-apple-darwin10/lib` (`libc++`, `libc++abi` and
-  `libunwind`). It is not part of the PowerFox source tree. Set
-  `PFX_TOOLCHAIN` if it is elsewhere.
-- A Rust toolchain, 1.90 or later, whose standard library supports 10.9. The
-  one from rustup requires 10.12.
-- A macOS SDK. The tree asks for 26.5.
-- When cross-compiling, the CoreUI and CoreSymbolication private frameworks.
+A Linux x86_64 host. The commands below are for Ubuntu 24.04. The result runs
+on 10.9, but cannot be built there.
 
-The result runs on 10.9, but the compiler and SDK need a newer Mac or a Linux
-host.
+```
+apt-get install clang-20 lld-20 llvm-20 libclang-20-dev cmake ninja-build \
+  wasi-libc libc++-20-dev-wasm32 libclang-rt-20-dev-wasm32
+rustup toolchain install 1.95.0 --target x86_64-apple-darwin
+cargo install cbindgen
+```
+
+Newer Rust versions may not work: configure rejects 1.100.
 
 ## Building
 
-Check this branch out as `comm` inside the PowerFox tree, then create a
-`mozconfig` there. A symlink does not work, because Cargo resolves paths
-through it.
+Check this branch out as `comm` inside the PowerFox tree. A symlink does not
+work, because Cargo resolves paths through it.
+
+Build the toolchain into `/opt/pfx-toolchain`. This downloads about 1 GB,
+including the macOS SDK that the tree pins, from Apple.
+
+```
+comm/mail/config/mavericks/build-toolchain.sh
+```
+
+Create a `mozconfig` in the PowerFox tree. The file it includes lists the
+environment variables for tools in other places.
 
 ```
 . "$topsrcdir/comm/mail/config/mozconfigs/macosx64/mavericks"
 ```
-
-Add `CC`, `CXX`, `RUSTC` and `CARGO` for your toolchain, and set
-`MACOS_SDK_DIR` (and `MACOS_PRIVATE_FRAMEWORKS_DIR`) in the environment.
 
 ```
 ./mach build
 ./mach package
 ```
 
-`mach package` adds the C++ runtime to the app. The app from `mach build` or
-`mach run` alone does not contain it.
+`mach package` adds the C++ runtime to the app. The app from `mach build` alone
+does not contain it.
+
+## The toolchain
+
+PowerFox is built with a toolchain that is not in its source tree. This one is
+a replacement for it, not a copy:
+
+- `libMacportsLegacySupport.a` has the system functions that 10.9 lacks, such
+  as `clock_gettime` and `openat`. The compiler wrappers link it into
+  everything, which also makes the standard library of rustup's Rust usable
+  although it is built for 10.12.
+- `libc++` and `libc++abi` from LLVM are bundled with the app. They use the
+  system's unwinder.
 
 ## What is different from Thunderbird 153.3.1
 
